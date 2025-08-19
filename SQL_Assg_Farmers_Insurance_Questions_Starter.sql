@@ -1,4 +1,3 @@
--- Active: 1755030583604@@localhost@3306@ndap
 use ndap;
 
 select * from `FarmersInsuranceData`;
@@ -216,7 +215,7 @@ from `FarmersInsuranceData`;
 -- ###
 -- TYPE YOUR CODE BELOW >
 
-select srcDistrictName
+select distinct srcDistrictName
 from `FarmersInsuranceData`
 where `srcDistrictName` like 'B%';
 
@@ -290,6 +289,38 @@ where `FarmersPremiumAmount` > 2000;
 -- 	[5 Marks]
 -- ###
 -- TYPE YOUR CODE BELOW >
+
+WITH population_stats AS (
+  SELECT
+    srcStateName,
+    srcDistrictName,
+    srcYear,
+    AVG(TotalPopulation) AS AvgPopulation 
+  FROM
+    FarmersInsuranceData
+  GROUP BY
+    srcStateName, srcDistrictName, srcYear
+)
+SELECT
+  f.srcStateName,
+  f.srcDistrictName,
+  round(SUM(f.FarmersPremiumAmount),2) AS TotalFarmersPremiumAmount,
+  round(AVG(p.AvgPopulation),2) AS AvgPopulation,
+  SUM(f.TotalFarmersCovered) AS TotalFarmersCovered,
+  round(SUM(f.SumInsured),2) AS TotalSumInsured
+FROM
+  FarmersInsuranceData f
+LEFT JOIN
+  population_stats p
+  ON f.srcStateName = p.srcStateName
+  AND f.srcDistrictName = p.srcDistrictName
+  AND f.srcYear = p.srcYear
+GROUP BY
+  f.srcStateName, f.srcDistrictName
+HAVING
+  SUM(f.FarmersPremiumAmount) > 10000   -- 100 crores = 10,000 lakhs
+ORDER BY
+  TotalFarmersPremiumAmount DESC;
 
 
 
@@ -367,6 +398,9 @@ limit 1);
 -- ###
 -- TYPE YOUR CODE BELOW >
 
+select *, ROW_NUMBER() over (ORDER BY `TotalFarmersCovered` desc)
+from `FarmersInsuranceData`;
+
 
 
 -- ###
@@ -377,18 +411,32 @@ limit 1);
 -- ###
 -- TYPE YOUR CODE BELOW >
 
-
+select `srcDistrictName`,
+`srcStateName`,
+`SumInsured`,
+rank() over(PARTITION BY `srcStateName` ORDER BY `SumInsured` desc) as District_Rank
+from `FarmersInsuranceData`
+order by `srcStateName` asc,
+`srcDistrictName` asc;
 
 -- ###
 
--- 	Q24.	Use the SUM() window function to calculate a cumulative sum of FarmersPremiumAmount for each district (srcDistrictName), ordered ascending by the srcYear, partitioned by srcStateName.
+-- 	Q24.	Use the SUM() window function to calculate a cumulative sum of FarmersPremiumAmount for each district (srcDistrictName), 
+--          ordered ascending by the srcYear, partitioned by srcStateName.
 -- ###
 -- 	[4 Marks]
 -- ###
 -- TYPE YOUR CODE BELOW >
 
-
-
+select `srcDistrictName`,
+`srcStateName`,
+`srcYear`,
+sum(`FarmersPremiumAmount`) OVER(
+    PARTITION BY `srcStateName`, `srcDistrictName`
+    ORDER BY `srcDistrictName`DESC
+    ) as Premium_Amount
+from `FarmersInsuranceData`
+order by `srcYear` desc;
 
 -- ###
 
@@ -404,8 +452,19 @@ limit 1);
 -- ###
 -- TYPE YOUR CODE BELOW >
 
+CREATE TABLE states (
+    StateCode INT PRIMARY KEY,
+    StateName VARCHAR(355) NOT NULL
+);
 
+CREATE TABLE districts (
+    DistrictCode INT PRIMARY KEY,
+    DistrictName VARCHAR(255) NOT NULL,
+    StateCode INT NOT NULL
+);
 
+desc districts;
+desc states;
 
 -- ###
 
@@ -415,8 +474,11 @@ limit 1);
 -- ###
 -- TYPE YOUR CODE BELOW >
 
+ALTER TABLE districts
+ADD CONSTRAINT 
+Foreign Key (StateCode) REFERENCES states(StateCode); 
 
-
+desc districts;
 
 -- ###
 
@@ -431,8 +493,9 @@ limit 1);
 -- ###
 -- TYPE YOUR CODE BELOW >
 
-
-
+Update `FarmersInsuranceData` 
+set `FarmersPremiumAmount` = 500.0
+where rowID = 1;
 
 -- ###
 
@@ -442,7 +505,9 @@ limit 1);
 -- ###
 -- TYPE YOUR CODE BELOW >
 
-
+Update `FarmersInsuranceData` 
+set `Year_` = 2021
+where `srcStateName` = 'HIMACHAL PRADESH';
 
 -- ###
 
@@ -452,6 +517,9 @@ limit 1);
 -- ###
 -- TYPE YOUR CODE BELOW >
 
-
+DELETE 
+from `FarmersInsuranceData`
+where `TotalFarmersCovered` < 10000
+and `srcYear` = 2020;
 
 -- ###
