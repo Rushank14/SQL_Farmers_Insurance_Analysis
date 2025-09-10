@@ -10,9 +10,8 @@ select * from `FarmersInsuranceData`;
 -- 	[2 Marks]
 -- ###
 -- TYPE YOUR CODE BELOW >
- select distinct srcDistrictName 
+ select distinct  `srcStateName`
  from FarmersInsuranceData;
-
 
 ###
 
@@ -45,7 +44,7 @@ where `srcYear` = 2020;
 
 -- ###
 
--- 	Q4.	Retrieve all rows where the TotalPopulationRural is greater than 1 million and the srcStateName is 'HIMACHAL PRADESH'.
+-- 	Q4.	Retrieve all rows where the TotalPopulationRural is greater than 1 million and the srcStateName is 'HIMACHAL PRADESH'
 -- ###
 -- 	[3 Marks]
 -- ###
